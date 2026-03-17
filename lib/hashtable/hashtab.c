@@ -86,8 +86,7 @@ static void  ht_sanity(ht_tab *t)
  * move everything from the old array to the new array,
  * then free the old array.
  */
-static void ht_grow( t)
-ht_tab  *t;    /* table */
+static void ht_grow(ht_tab *t)
 {
   register ub4     oldsize = (ub4)1<<(t->logsize);
   register ub4     newsize = (ub4)1<<(++t->logsize);
@@ -144,8 +143,7 @@ ht_tab *ht_create(word logsize)
 }
 
 /* ht_destroy - destroy the hash table and free all its memory */
-void ht_destroy( t)
-ht_tab  *t;    /* the table */
+void ht_destroy(ht_tab *t)
 {
 /*   ht_item *h; */
   refree(t->space);
@@ -159,10 +157,7 @@ ht_tab  *t;    /* the table */
 /* ht_stuff() is a macro, see hashtab.h */
 
 /* ht_find - find an item with a given key in a hash table */
-word   ht_find( t, key, keyl )
-ht_tab  *t;     /* table */
-ub1   *key;   /* key to find */
-ub4    keyl;  /* key length */
+word ht_find(ht_tab *t, ub1 *key, ub4 keyl)
 {
   ht_item *h;
   ub4    x = lookup(key,keyl,0);
@@ -182,10 +177,7 @@ ub4    keyl;  /* key length */
 }
 
 /* ht_exists - EMM - like ht_find but does not move the cursor */
-word  ht_exists( t, key, keyl )
-ht_tab  *t;     /* table */
-ub1   *key;   /* key to find */
-ub4    keyl;  /* key length */
+word ht_exists(ht_tab *t, ub1 *key, ub4 keyl)
 {
   ht_item *h;
   ub4    x = lookup(key,keyl,0);
@@ -205,11 +197,7 @@ ub4    keyl;  /* key length */
  * ht_add - add an item to a hash table.
  * return FALSE if the key is already there, otherwise TRUE.
  */
-word ht_add( t, key, keyl, stuff)
-ht_tab  *t;      /* table */
-ub1   *key;    /* key to add to hash table */
-ub4    keyl;   /* key length */
-void  *stuff;  /* stuff to associate with this key */
+word ht_add(ht_tab *t, ub1 *key, ub4 keyl, void *stuff)
 {
   register ht_item  *h,**hp;
   register ub4     y, x = lookup(key,keyl,0);
@@ -388,5 +376,4 @@ void ht_stat(ht_tab *t)
     stat = walk;
   }
 }
-
 

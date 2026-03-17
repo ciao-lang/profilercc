@@ -43,10 +43,10 @@ void refree(struct reroot *r)
    if ((temp = r->list)!=NULL) while (r->list)
    {
       temp = r->list->next;
-      ht_dealloc((tagged_t *)r->list,r->size);
+      ht_dealloc(r->list,r->size);
      r->list = temp;
    }
-   ht_dealloc((tagged_t *)r,sizeof(reroot));
+   ht_dealloc(r,sizeof(reroot));
    return;
 }
 
@@ -84,4 +84,3 @@ char *remalloc(size_t len, char *purpose)
   }
   return x;
 }
-
