@@ -33,7 +33,7 @@
 :- doc(bug, "The hash table implementation used by the profiler must
    be unified with the hash tables of the engine").
 
-:- doc(bug, "This profiler currently do not support exception nor
+:- doc(bug, "This profiler currently does not support exception nor
    signal handling (EMM)").
 
 % :- use_module(engine(internals), [term_to_meta/2]).
