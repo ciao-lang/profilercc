@@ -122,7 +122,7 @@ CBOOL__PROTO(prolog_cc_redo_2)
 #endif
     active_ecc->entry_port=ENTER_REDO;
     active_ecc->entry_time+=d;
-    ShowFuncPoint2(Output_Stream_Ptr->streamfile,"cc-redo",0,0,
+    ShowFuncPoint2(StreamFile(Output_Stream_Ptr),"cc-redo",0,0,
       active_ecc->functor[0],active_ecc->functor[1]);
     tick_last_addition=tick_ini_profiling;
     PROFILE__TIME_END;
@@ -136,7 +136,7 @@ CVOID__PROTO(prolog_cc_exit_common)
 {
   inttime_t d;
   DEREF(X(0),X(0));
-  ShowFuncPoint2(Output_Stream_Ptr->streamfile,"cc-exit",0,0,
+  ShowFuncPoint2(StreamFile(Output_Stream_Ptr),"cc-exit",0,0,
     active_ecc->functor[0],active_ecc->functor[1]);
 #if defined(PROFILE__WITH_HOOKS)
   if (profile_hooks && active_ecc->hooks) {
@@ -204,7 +204,7 @@ CBOOL__PROTO(prolog_cc_fail_2)
     inttime_t d;
     PROFILE__TIME_INI;
     DEREF(X(0),X(0));
-    ShowFuncPoint2(Output_Stream_Ptr->streamfile,"cc-fail",0,0,
+    ShowFuncPoint2(StreamFile(Output_Stream_Ptr),"cc-fail",0,0,
       active_ecc->functor[0],active_ecc->functor[1]);
 #if defined(PROFILE__WITH_HOOKS)
     if (profile_hooks && active_ecc->hooks) {
@@ -290,7 +290,7 @@ CBOOL__PROTO(prolog_cc_call_ncnf)
 #endif
     active_ecc->entry_port=ENTER_CALL;
     active_ecc->entry_time+=d;
-    ShowFuncPoint2(Output_Stream_Ptr->streamfile,"cc-call",0,0,
+    ShowFuncPoint2(StreamFile(Output_Stream_Ptr),"cc-call",0,0,
       active_ecc->functor[0],active_ecc->functor[1]);
     tick_last_addition=tick_ini_profiling;
     PROFILE__TIME_END;
@@ -328,7 +328,7 @@ CBOOL__PROTO(prolog_dump_node_table_cc)
       definition_t *r;
       char buffer[STATICMAXATOM+MAXSTRNUMBERSIZE+1];
       r=*(definition_t **)ht_stuff(active_frame[1].node_table_cc);
-      fprintf(Output_Stream_Ptr->streamfile, "%s\n", functor_name(buffer, r));
+      fprintf(StreamFile(Output_Stream_Ptr), "%s\n", functor_name(buffer, r));
     } while (ht_next(active_frame[1].node_table_cc));
   return TRUE;
 }
@@ -350,7 +350,7 @@ CBOOL__PROTO(prolog_have_overhead)
 
 CBOOL__PROTO(prolog_profile_dump)
 {
-  profile_dump(active_frame+1, Output_Stream_Ptr->streamfile);
+  profile_dump(active_frame+1, StreamFile(Output_Stream_Ptr));
   return TRUE;
 }
 

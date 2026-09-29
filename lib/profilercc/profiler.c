@@ -167,7 +167,7 @@ CVOID__PROTO(profile__hook_redo_)
   inttime_t profdiff;
   definition_t *f;
   PROFILE__TIME_INI;
-  streamfile=Output_Stream_Ptr->streamfile;
+  streamfile=StreamFile(Output_Stream_Ptr);
   if (w->choice!=InitialChoice) {
     f=w->previous_choice->functor;
   } else {
@@ -220,9 +220,9 @@ CVOID__PROTO(profile__hook_fail_)
 {
   FILE * streamfile;
   PROFILE__TIME_INI;
-  streamfile=Output_Stream_Ptr->streamfile;
-  ShowFuncPoint(Output_Stream_Ptr->streamfile, "-fail", 0, 0, last_cci->functor);
-  ShowFuncPoint2(Output_Stream_Ptr->streamfile, " fail", 0, 0,
+  streamfile=StreamFile(Output_Stream_Ptr);
+  ShowFuncPoint(StreamFile(Output_Stream_Ptr), "-fail", 0, 0, last_cci->functor);
+  ShowFuncPoint2(StreamFile(Output_Stream_Ptr), " fail", 0, 0,
                  active_ecc->functor[0], active_ecc->functor[1]);
   PROFILE__TIME_END;
 }
@@ -230,8 +230,8 @@ CVOID__PROTO(profile__hook_fail_)
 CVOID__PROTO(profile__hook_proceed_)
 {
   PROFILE__TIME_INI;
-  ShowFuncPoint(Output_Stream_Ptr->streamfile,"-proc",0,0,w->choice->functor);
-  ShowFuncPoint2(Output_Stream_Ptr->streamfile," proc",0,0,
+  ShowFuncPoint(StreamFile(Output_Stream_Ptr),"-proc",0,0,w->choice->functor);
+  ShowFuncPoint2(StreamFile(Output_Stream_Ptr)," proc",0,0,
                  active_ecc->functor[0], active_ecc->functor[1]);
   PROFILE__TIME_END;
 }
@@ -243,7 +243,7 @@ CVOID__PROTO(profile__hook_call_, definition_t *functor) {
   inttime_t profdiff;
   PROFILE__TIME_INI;
   profdiff=tick_ini_profiling - tick_last_addition;
-  streamfile=Output_Stream_Ptr->streamfile;
+  streamfile=StreamFile(Output_Stream_Ptr);
   ShowFuncPoint(streamfile,"-exit",0,0,last_cci->functor);
   ShowFuncPoint2(streamfile," exit",0,0,
                  active_ecc->functor[0], active_ecc->functor[1]);
