@@ -11,9 +11,9 @@
    @tt{--debug-level=profile} or @tt{--debug-level=profile-debug}
    options. Select one of the following:
 @begin{verbatim}
-./ciao-boot.sh configure --set-flag core:debug_level=nodebug
-./ciao-boot.sh configure --set-flag core:debug_level=debug
-./ciao-boot.sh configure --set-flag core:debug_level=profile-debug
+./ciao-boot.sh configure --core:debug_level=nodebug
+./ciao-boot.sh configure --core:debug_level=debug
+./ciao-boot.sh configure --core:debug_level=profile-debug
 @end{verbatim}
    and then recompile the engien with:
 @begin{verbatim}
