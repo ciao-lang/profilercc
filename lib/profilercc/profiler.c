@@ -325,7 +325,7 @@ edge_cc_t *get_edge_cc(struct ht_tab *cct, definition_t *functor[2])
 void empty_hashtable(struct ht_tab * tab, int size)
 {
   while (ht_first(tab)) {
-    checkdealloc((tagged_t *)ht_stuff(tab),size);
+    checkdealloc((char *)ht_stuff(tab),size);
     ht_del(tab);
   }
 }
@@ -339,7 +339,7 @@ void empty_edge_table_cc(struct ht_tab *cct)
     empty_hashtable(r->cc_item_table, sizeof(cc_item_t));
     ht_destroy(r->cc_item_table);
 #endif
-    checkdealloc((tagged_t *)r,sizeof(edge_cc_t));
+    checkdealloc((char *)r,sizeof(edge_cc_t));
     ht_del(cct);
   }
 }
@@ -710,8 +710,8 @@ void profile_ccw_dump(prof_frame_t *frame, FILE * streamfile, edge_cc_wrap_t *ec
     fprintf(streamfile, FORMAT_TITLE_SEPARATOR);
     print_profile_total(streamfile, &(eccw->overhead), eccw->realsize_oh);
     fprintf(streamfile, ")");
-    checkdealloc((tagged_t *)cci_table_oh, eccw->realsize_oh*sizeof(cc_item_t *));
-    checkdealloc((tagged_t *)cci_table, eccw->realsize*sizeof(cc_item_t *));
+    checkdealloc((char *)cci_table_oh, eccw->realsize_oh*sizeof(cc_item_t *));
+    checkdealloc((char *)cci_table, eccw->realsize*sizeof(cc_item_t *));
   } else
 #endif
     fprintf(streamfile, "_");
@@ -947,7 +947,7 @@ void profile_edge_cc_dump(prof_frame_t *frame, FILE * streamfile)
       fprintf(streamfile, "_");
     fprintf(streamfile, ")");
   }
-  checkdealloc((tagged_t *)eccw_table, ht_count(frame->edge_table_cc)
+  checkdealloc((char *)eccw_table, ht_count(frame->edge_table_cc)
                * sizeof(edge_cc_wrap_t));
   fprintf(streamfile, ")");
 }
@@ -1214,9 +1214,9 @@ void profile_flat_dump(prof_frame_t *frame, FILE * streamfile)
   fprintf(streamfile, ")");
 #if defined(PROFILE__WITH_HOOKS)
   if (profile_hooks) {
-    checkdealloc((tagged_t *)pred_table_oh, realsize_oh*sizeof(definition_t *));
-    checkdealloc((tagged_t *)pred_table, realsize*sizeof(definition_t *));
-    checkdealloc((tagged_t *)prof, realsize*sizeof(profile_currents_t));
+    checkdealloc((char *)pred_table_oh, realsize_oh*sizeof(definition_t *));
+    checkdealloc((char *)pred_table, realsize*sizeof(definition_t *));
+    checkdealloc((char *)prof, realsize*sizeof(profile_currents_t));
   }
 #endif
 }
