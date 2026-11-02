@@ -10,10 +10,13 @@
 :- use_module(library(llists), [flatten/2]).
 :- use_module(engine(stream_basic), [absolute_file_name/2]).
 
-'$builder_hook'(lib('lib/profilercc')).
-'$builder_hook'(prepare_build_bin) :-
+% (hook)
+lib('lib/profilercc').
+% (hook)
+prepare_build_bin :-
     gen_decl_auto.
-'$builder_hook'(clean_bin) :- !,
+% (hook)
+clean_bin :- !,
     % TODO: Remove hook if lib/2 is treated by clean_bin
     clean_tree(~bundle_path(profilercc, 'lib/profilercc')).
 
