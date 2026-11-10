@@ -549,7 +549,6 @@ CBOOL__PROTO(prolog_cost_center_global_counts)
 {
   edge_cc_t *ecc;
   ht_tab *cct = active_frame->edge_table_cc;
-  definition_t *f;
   int enter, leave;
   unsigned long int counts = 0;
 
@@ -573,7 +572,6 @@ CBOOL__PROTO(prolog_cost_center_global_ticks)
 {
   edge_cc_t *ecc;
   ht_tab *cct = active_frame->edge_table_cc;
-  definition_t *f;
   int enter, leave;
   inttime_t times = 0;
 

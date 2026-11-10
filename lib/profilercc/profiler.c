@@ -8,11 +8,10 @@
 #include <ciao/dtoa_ryu.h>
 #include "profiler.h"
 
-static int compare_counts(const void *arg1, const void *arg2);
+#if defined(PROFILE__WITH_HOOKS)
 static int compare_ticks(const void *arg1, const void *arg2);
-static int compare_cci_counts(const void *arg1, const void *arg2);
 static int compare_cci_ticks(const void *arg1, const void *arg2);
-static int compare_ccw_calls(const void *arg1, const void *arg2);
+#endif
 static int compare_ccw_ticks(const void *arg1, const void *arg2);
 
 #if defined(PROFILE__TRACER)
@@ -163,7 +162,7 @@ struct definition_wrap_ {
 
 CVOID__PROTO(profile__hook_redo_)
 {
-  FILE * streamfile;
+  FILE * streamfile MAYBE_UNUSED; /* (for ShowFuncPoint and the like) */
   inttime_t profdiff;
   definition_t *f;
   PROFILE__TIME_INI;
@@ -193,7 +192,6 @@ CVOID__PROTO(profile__hook_cut_)
 {
 /*   show_nodes(w, w->choice, w->previous_choice); */
   choice_t *cp_older=w->previous_choice;
-  int i=0;
   try_node_t *next_alt;
   // TODO:[oc-merge] was "IsShallowTry(w->choice)"
   choice_t *cp_younger = w->choice;
@@ -239,7 +237,7 @@ CVOID__PROTO(profile__hook_proceed_)
 
 /* This is executed just before to call the functor (1) */
 CVOID__PROTO(profile__hook_call_, definition_t *functor) {
-  FILE * streamfile;
+  FILE * streamfile MAYBE_UNUSED; /* (for ShowFuncPoint and the like) */
   inttime_t profdiff;
   PROFILE__TIME_INI;
   profdiff=tick_ini_profiling - tick_last_addition;
@@ -359,7 +357,6 @@ void reset_cc_item_table(struct ht_tab *cc_item_table)
 void reset_edge_table_cc(struct ht_tab *cct)
 {
   edge_cc_t *r;
-  int i, j;
   if (ht_first(cct)) do {
       r=(edge_cc_t *)ht_stuff(cct);
       PROFILE__RESET_CC(*r);
@@ -383,7 +380,6 @@ void profile_reset(prof_frame_t *frame)
 
 void profile_init(void)
 {
-  int i;
   if (active_frame) {
     for (active_frame=prof_frames; active_frame<prof_frames+MAX_PROF_FRAMES;
          active_frame++)
@@ -515,7 +511,6 @@ void print_profile_item(FILE * streamfile,
                         long int total_counts, inttime_t total_times)
 {
   char buffer_time[MAXSTRNUMBERSIZE];
-  int arity, i, j;
   
   dtoa_ryu(((double)times)*1.0e3/profile_freq, buffer_time);
   fprintf(streamfile,
@@ -612,8 +607,10 @@ void print_profile_total(FILE * streamfile,
 
 void profile_ccw_dump(prof_frame_t *frame, FILE * streamfile, edge_cc_wrap_t *eccw, int index, long int counts, inttime_t times)
 {
+#if defined(PROFILE__WITH_HOOKS)
   int (*compare_cci)(const void *, const void *);
   long int i, j;
+#endif
   char buffer[2*(STATICMAXATOM+MAXSTRNUMBERSIZE+1)+2+2*MAXSTRNUMBERSIZE],
     buffer2[STATICMAXATOM+MAXSTRNUMBERSIZE+1],
     buffer3[STATICMAXATOM+MAXSTRNUMBERSIZE+1];
@@ -719,20 +716,6 @@ void profile_ccw_dump(prof_frame_t *frame, FILE * streamfile, edge_cc_wrap_t *ec
 }
 
 #if defined(PROFILE__WITH_HOOKS)
-static int compare_cci_counts(const void *arg1, const void *arg2)
-{
-  cc_item_t **cce1, **cce2;
-  
-  cce1=(cc_item_t **)arg1;
-  cce2=(cc_item_t **)arg2;
-
-  if (TOTAL(&(*cce1)->prof,counts) > TOTAL(&(*cce2)->prof,counts))
-    return (1);
-  if (TOTAL(&(*cce1)->prof,counts) < TOTAL(&(*cce2)->prof,counts))
-    return (-1);
-  return (0);
-}
-
 static int compare_cci_ticks(const void *arg1, const void *arg2)
 {
   cc_item_t **cce1, **cce2;
@@ -751,19 +734,17 @@ static int compare_cci_ticks(const void *arg1, const void *arg2)
 void profile_edge_cc_dump(prof_frame_t *frame, FILE * streamfile)
 {
   char buffer[128];
-  edge_cc_wrap_t *c;
   edge_cc_t *ecc;
   int (*compare_eccw)(const void *, const void *);
   edge_cc_t total_ecc;
   long int i, j, k;
-  char *predtype;
-  int arity;
   long int realsize=0;
   edge_cc_wrap_t *eccw_table;
   inttime_t total_times=0;
 #if defined(PROFILE__WITH_HOOKS)
+  edge_cc_wrap_t *c;
   profile_currents_t total;
-  unsigned long int cuts, scuts;
+  unsigned long int cuts=0, scuts=0;
   PROFILE__RESET_PROF(total);
 #endif
   PROFILE__RESET_CC(total_ecc);
@@ -952,19 +933,6 @@ void profile_edge_cc_dump(prof_frame_t *frame, FILE * streamfile)
   fprintf(streamfile, ")");
 }
 
-static int compare_ccw_calls(const void *arg1, const void *arg2)
-{
-  edge_cc_wrap_t *eccw1, *eccw2;
-  
-  eccw1=(edge_cc_wrap_t *)arg1;
-  eccw2=(edge_cc_wrap_t *)arg2;
-  if (TOTAL(eccw1->ecc,counts) > TOTAL(eccw2->ecc,counts))
-    return (1);
-  if (TOTAL(eccw1->ecc,counts) < TOTAL(eccw2->ecc,counts))
-    return (-1);
-  return (0);
-}
-
 static int compare_ccw_ticks(const void *arg1, const void *arg2)
 {
   edge_cc_wrap_t *eccw1, *eccw2;
@@ -981,6 +949,8 @@ static int compare_ccw_ticks(const void *arg1, const void *arg2)
 
 void profile_flat_dump(prof_frame_t *frame, FILE * streamfile)
 {
+  fprintf(streamfile, "fr(");
+#if defined(PROFILE__WITH_HOOKS)
   int j, k, l, n;
   long int i, realsize=0, realsize_oh=0;
   hashtab_t *table=(hashtab_t *)*predicates_location;
@@ -988,8 +958,6 @@ void profile_flat_dump(prof_frame_t *frame, FILE * streamfile)
   definition_t *d;
   int (*compare_func)(const void *, const void *);
   profile_currents_t *prof;
-  fprintf(streamfile, "fr(");
-#if defined(PROFILE__WITH_HOOKS)
   definition_wrap_t *pred_table, *pred_table_oh;
   profile_currents_t total, overhead;
   inttime_t tick_not_profiling=0;
@@ -1166,13 +1134,9 @@ void profile_flat_dump(prof_frame_t *frame, FILE * streamfile)
     fprintf(streamfile, "_");
 
 #if defined(PROFILE__PROFTIME)
-  inttime_t total_overhead;
 # if defined(PROFILE__WITH_HOOKS)
-  if (profile_hooks)
-    total_overhead=TOTAL(&overhead,times);
-  else
+  inttime_t total_overhead = profile_hooks ? TOTAL(&overhead,times) : 0;
 # endif
-    total_overhead=0;
   fprintf(streamfile, "/*");
   fprintf(streamfile, FORMAT_SEPARATOR_2);
   fprintf(streamfile, "*/,oh(\n %12" PRId64 " /* %8f ms (%6.2f%%) Executing profiler hooks */",
@@ -1221,22 +1185,7 @@ void profile_flat_dump(prof_frame_t *frame, FILE * streamfile)
 #endif
 }
 
-static int compare_counts(const void *arg1, const void *arg2)
-{
 #if defined(PROFILE__WITH_HOOKS)
-  definition_wrap_t *dw1, *dw2;
-  
-  dw1=(definition_wrap_t *)arg1;
-  dw2=(definition_wrap_t *)arg2;
-  
-  if (TOTAL(dw1->prof,counts) > TOTAL(dw2->prof,counts))
-    return (1);
-  if (TOTAL(dw1->prof,counts) < TOTAL(dw2->prof,counts))
-    return (-1);
-#endif
-  return (0);
-}
-
 static int compare_ticks(const void *arg1, const void *arg2)
 {
 #if defined(PROFILE__WITH_HOOKS)
@@ -1252,6 +1201,7 @@ static int compare_ticks(const void *arg1, const void *arg2)
 #endif
   return (0);
 }
+#endif
 
 const char *predicate_type(int t); /* defined in eng_profile.c */
 
