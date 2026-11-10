@@ -4,7 +4,7 @@
 
 :- use_module(ciaobld(ciaoc_aux), [clean_tree/1]).
 :- use_module(library(pathnames), [path_dirname/2]).
-:- use_module(library(stream_utils), [string_to_file/2]).
+:- use_module(ciaobld(builder_aux), [update_file_from_string/3]).
 :- use_module(library(system_extra), [relpath/3]).
 :- use_module(library(bundle/bundle_paths), [bundle_path/3]).
 :- use_module(library(llists), [flatten/2]).
@@ -35,4 +35,5 @@ gen_decl_auto :-
     flatten(["%Do not edit generated automatically\n\n",
              ":- extra_compiler_opts('-I", ~atom_codes(Path1), "').\n",
              ":- extra_compiler_opts('-I", ~atom_codes(Path2), "').\n"], T),
-    string_to_file(T, ~bundle_path(profilercc, 'lib/profilercc/profilercc_decl_auto.pl')).
+    % (its time kept when unchanged: profiler_c.pl includes it)
+    update_file_from_string(T, ~bundle_path(profilercc, 'lib/profilercc/profilercc_decl_auto.pl'), _).
