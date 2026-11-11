@@ -4,7 +4,7 @@
 
 :- include(core_docsrc(docpaths)).
 
-filepath := at_bundle(profilercc, 'lib').
+filepath := at_bundle(profilercc, 'lib/profilercc').
 filepath := ~ciaofilepath_common.
 
 output_name := 'profilercc'.
