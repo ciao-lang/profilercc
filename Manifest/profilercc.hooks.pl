@@ -5,7 +5,7 @@
 :- use_module(ciaobld(ciaoc_aux), [clean_tree/1]).
 :- use_module(library(pathnames), [path_dirname/2]).
 :- use_module(ciaobld(builder_aux), [update_file_from_string/3]).
-:- use_module(library(system_extra), [relpath/3]).
+:- use_module(library(pathnames), [path_relative_to/3]).
 :- use_module(library(bundle/bundle_paths), [bundle_path/3]).
 :- use_module(library(llists), [flatten/2]).
 :- use_module(engine(stream_basic), [absolute_file_name/2]).
@@ -25,7 +25,7 @@ clean_bin :- !,
 h_path(Spec, Path) :-
     absolute_file_name(Spec, File),
     path_dirname(File, Dir),
-    relpath(~bundle_path(profilercc, 'lib/profilercc'), Dir, Path).
+    path_relative_to(~bundle_path(profilercc, 'lib/profilercc'), Dir, Path).
 
 % TODO: generalize, share with other foreign code
 % TODO: add wrappers for compiler opts instead (ala pp package)
