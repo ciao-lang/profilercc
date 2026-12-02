@@ -1,5 +1,5 @@
 :- bundle(profilercc).
-version('1.26.0'). % (same as 'core')
+version('1.26.1'). % (same as 'core')
 depends([core]).
 alias_paths([
     library = 'lib'
