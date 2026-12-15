@@ -131,7 +131,7 @@ portray(n(PredName, R/T)) :-
     write(PredName),
     display(', '),
     X is R*100.0/T,
-    format("~2f\%)", [X]).
+    format("~2f%)", [X]).
 
 write_all_cc_decl(Module) :-
     defines_module(FN, Module) ->
