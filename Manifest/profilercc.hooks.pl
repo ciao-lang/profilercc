@@ -8,7 +8,7 @@
 :- use_module(library(pathnames), [path_relative_to/3]).
 :- use_module(library(bundle/bundle_paths), [bundle_path/3]).
 :- use_module(library(llists), [flatten/2]).
-:- use_module(engine(stream_basic), [absolute_file_name/2]).
+:- use_module(engine(stream_basic), [absolute_file_name/3]).
 
 % (hook)
 lib('lib/profilercc').
@@ -23,7 +23,7 @@ clean_bin :- !,
 % Directory of Spec, relative to the directory of profiler_c (where
 % its C code is compiled), so that the options have no path of the tree
 h_path(Spec, Path) :-
-    absolute_file_name(Spec, File),
+    absolute_file_name(Spec, File, [file_type(source), access(read)]),
     path_dirname(File, Dir),
     path_relative_to(~bundle_path(profilercc, 'lib/profilercc'), Dir, Path).
 
