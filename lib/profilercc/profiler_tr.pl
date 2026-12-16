@@ -8,7 +8,7 @@
 :- use_module(library(stream_utils)).
 :- use_module(library(assertions/assrt_lib),
         [assertion_read/9, assertion_body/7]).
-:- use_module(engine(stream_basic), [absolute_file_name/2]).
+:- use_module(engine(stream_basic), [absolute_file_name/3]).
 
 :- use_module(engine(runtime_control), [current_prolog_flag/2]).
 
@@ -53,7 +53,7 @@ profiler_def(end_of_file, Clauses, M) :-
 profiler_def((:- include(this_module_cc_auto)), (:- include(.(MCCAuto))), M) :-
     !,
     atom_concat(M, '_cc_auto', MCCAuto),
-    absolute_file_name(.(M), FN),
+    absolute_file_name(.(M), FN, [file_type(source), access(read)]),
     atom_concat(BN, '.pl',         FN),
     atom_concat(BN, '_cc_auto.pl', FNCC),
     (file_exists(FNCC) -> true ; string_to_file("", FNCC)).
